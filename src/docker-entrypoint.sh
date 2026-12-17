@@ -187,11 +187,12 @@ echo "num_changed=${num_changed}" >> "$GITHUB_OUTPUT"
 if [ "${INPUT_GIT_PUSH}" = "true" ]; then
     git_commit
     git push
-else
-    if [ "${INPUT_FAIL_ON_DIFF}" = "true" ] && [ "${num_changed}" -ne 0 ]; then
-        echo "::error ::Uncommitted change(s) has been found!"
-        exit 1
-    fi
+fi
+
+# Use the count recorded before committing, when the diff was still present.
+if [ "${INPUT_FAIL_ON_DIFF}" = "true" ] && [ "${num_changed}" -ne 0 ]; then
+    echo "::error ::Generated documentation differs from the checkout."
+    exit 1
 fi
 
 exit 0
