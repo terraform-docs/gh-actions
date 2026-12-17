@@ -167,10 +167,15 @@ if [ -f "${GITHUB_WORKSPACE}/${INPUT_ATLANTIS_FILE}" ]; then
         update_doc "${line//- /}"
     done
 elif [ -n "${INPUT_FIND_DIR}" ] && [ "${INPUT_FIND_DIR}" != "disabled" ]; then
-    # Find all tf
-    for project_dir in $(find "${INPUT_FIND_DIR}" -name '*.tf' -exec dirname {} \; | uniq); do
-        update_doc "${project_dir}"
-    done
+    # A nested module can separate two files from the same parent in find output.
+    find "${INPUT_FIND_DIR}" -name '*.tf' -print0 |
+        while IFS= read -r -d '' tf_file; do
+            printf '%s\0' "${tf_file%/*}"
+        done |
+        LC_ALL=C sort -zu |
+        while IFS= read -r -d '' project_dir; do
+            update_doc "$project_dir"
+        done
 else
     # Split INPUT_WORKING_DIR by commas
     for project_dir in ${INPUT_WORKING_DIR//,/ }; do
