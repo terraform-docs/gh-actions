@@ -79,7 +79,7 @@ inputs:
     required: false
     default: ""
   fail-on-diff:
-    description: Fail the job if there is any diff found between the generated output and existing file (ignored if `git-push` is set)
+    description: Fail the job when documentation changes. With `git-push`, push the changes before failing
     required: false
     default: "false"
 
