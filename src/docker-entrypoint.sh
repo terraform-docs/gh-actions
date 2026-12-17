@@ -19,10 +19,7 @@ set -o pipefail
 set -o errtrace
 
 # shellcheck disable=SC2206
-cmd_args=(${INPUT_OUTPUT_FORMAT})
-
-# shellcheck disable=SC2206
-cmd_args+=(${INPUT_ARGS})
+cmd_args=(${INPUT_ARGS})
 
 if [ "${INPUT_CONFIG_FILE}" = "disabled" ]; then
     case "$INPUT_OUTPUT_FORMAT" in
@@ -105,7 +102,8 @@ update_doc() {
     echo "::debug working_dir=${working_dir}"
 
     local exec_args
-    exec_args=( "${cmd_args[@]}" )
+    exec_args=()
+    local formatter="$INPUT_OUTPUT_FORMAT"
 
     if [ -n "${INPUT_CONFIG_FILE}" ] && [ "${INPUT_CONFIG_FILE}" != "disabled" ]; then
         local config_file
@@ -117,8 +115,16 @@ update_doc() {
         fi
 
         echo "::debug config_file=${config_file}"
+        # A positional formatter takes precedence over the module's configuration.
+        if [[ -n "$(yq e '.formatter // ""' "$config_file")" ]]; then
+            formatter=""
+        fi
         exec_args+=(--config "${config_file}")
     fi
+
+    local -a format_args
+    read -r -a format_args <<< "$formatter"
+    exec_args=("${format_args[@]}" "${cmd_args[@]}" "${exec_args[@]}")
 
     if [ "${INPUT_OUTPUT_METHOD}" == "inject" ] || [ "${INPUT_OUTPUT_METHOD}" == "replace" ]; then
         echo "::debug output_mode=${INPUT_OUTPUT_METHOD}"
