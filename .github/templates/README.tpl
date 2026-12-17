@@ -189,6 +189,24 @@ To enable you need to ensure a few things first:
     recursive-path: modules
 ```
 
+### Update the root module and its submodules only
+
+For a repository with `main.tf` at the root and child modules under
+`modules/`, scope recursion to that directory. This keeps sibling directories
+such as `examples/` and `designs/` out of the generated documentation.
+
+```yaml
+- name: Document the root and modules
+  uses: terraform-docs/gh-actions@{{ $version }}
+  with:
+    working-dir: .
+    recursive: true
+    recursive-path: modules
+```
+
+Leave `find-dir` and `atlantis-file` unset. Both take precedence over
+`working-dir`, and `find-dir: .` scans the entire checkout.
+
 Complete examples can be found [here](https://github.com/terraform-docs/gh-actions/tree/{{ $version }}/examples).
 
 [terraform-docs]: https://github.com/terraform-docs/terraform-docs
