@@ -28,7 +28,7 @@ inputs:
     required: false
     default: "modules"
   output-format:
-    description: terraform-docs format to generate content (see [all formats](https://github.com/terraform-docs/terraform-docs/blob/master/docs/FORMATS_GUIDE.md)) (ignored if `config-file` is set)
+    description: terraform-docs format to generate content (see [all formats](https://github.com/terraform-docs/terraform-docs/blob/master/docs/reference/terraform-docs.md)) (used when `config-file` does not specify a formatter)
     required: false
     default: "markdown table"
   output-method:
